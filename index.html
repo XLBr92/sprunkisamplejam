@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprunki-like Sample Jam</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #111;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+    .grid {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    button {
+      padding: 10px;
+      background: #333;
+      color: white;
+      border: 1px solid #555;
+      cursor: pointer;
+    }
+    button.active {
+      background: #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <h1>Sprunki Sample Jam</h1>
+  <button onclick="togglePlay()">▶️ Play / Stop</button>
+  <div class="grid" id="grid"></div>
+
+  <script>
+    const BPM = 500;
+    const INTERVAL = (60 / BPM) * 1000;
+    const NUM_POSITIONS = 16;
+    const NUM_ELEMENTS = 10;
+
+    const grid = document.getElementById('grid');
+    let isPlaying = false;
+    let step = 0;
+    let intervalId = null;
+
+    const pads = [];
+    const samples = [];
+
+    // Load samples
+    for (let i = 0; i < NUM_ELEMENTS; i++) {
+      const audio = new Audio(`samples/sample${i + 1}.wav`);
+      audio.load();
+      samples.push(audio);
+    }
+
+    // Create grid of buttons
+    for (let i = 0; i < NUM_POSITIONS; i++) {
+      const col = document.createElement('div');
+      col.classList.add('column');
+      pads[i] = [];
+
+      for (let j = 0; j < NUM_ELEMENTS; j++) {
+        const btn = document.createElement('button');
+        btn.textContent = `S${j + 1}`;
+        btn.onclick = () => {
+          btn.classList.toggle('active');
+          pads[i][j] = !pads[i][j];
+        };
+        pads[i][j] = false;
+        col.appendChild(btn);
+      }
+      grid.appendChild(col);
+    }
+
+    function playStep() {
+      for (let i = 0; i < NUM_ELEMENTS; i++) {
+        if (pads[step][i]) {
+          const audio = new Audio(`samples/sample${i + 1}.wav`);
+          audio.play();
+        }
+      }
+      step = (step + 1) % NUM_POSITIONS;
+    }
+
+    function togglePlay() {
+      if (!isPlaying) {
+        intervalId = setInterval(playStep, INTERVAL);
+        isPlaying = true;
+      } else {
+        clearInterval(intervalId);
+        isPlaying = false;
+        step = 0;
+      }
+    }
+  </script>
+</body>
+</html>
